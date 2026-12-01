@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import OpenScienceSection from '@/components/sections/OpenScienceSection';
 import { Locale } from '@/lib/i18n/translations';
+import { buildSectionMetadata } from '@/lib/metadata';
 
 export function generateStaticParams() {
   return [{ locale: 'en' }, { locale: 'fr' }, { locale: 'es' }];
@@ -9,7 +10,6 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const loc = (locale === 'fr' || locale === 'es' ? locale : 'en') as Locale;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://insights.episciences.org';
 
   const titles: Record<Locale, string> = {
     fr: 'Science ouverte & Lignage - Episciences Insights',
@@ -23,19 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     es: 'Indicadores de ciencia abierta, distribución de licencias abiertas y linaje de preprints.',
   };
 
-  return {
+  return buildSectionMetadata({
+    locale: loc,
+    section: 'open-science',
     title: titles[loc],
     description: descriptions[loc],
-    alternates: {
-      canonical: `${siteUrl}/${loc}/open-science/`,
-      languages: {
-        'x-default': `${siteUrl}/en/open-science/`,
-        en: `${siteUrl}/en/open-science/`,
-        fr: `${siteUrl}/fr/open-science/`,
-        es: `${siteUrl}/es/open-science/`,
-      },
-    },
-  };
+  });
 }
 
 export default function OpenSciencePage() {

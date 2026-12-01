@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import JournalSection from '@/components/sections/JournalSection';
 import { Locale } from '@/lib/i18n/translations';
+import { buildSectionMetadata } from '@/lib/metadata';
 
 export function generateStaticParams() {
   return [{ locale: 'en' }, { locale: 'fr' }, { locale: 'es' }];
@@ -9,7 +10,6 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const loc = (locale === 'fr' || locale === 'es' ? locale : 'en') as Locale;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://insights.episciences.org';
 
   const titles: Record<Locale, string> = {
     fr: 'Statistiques à l’usage des revues - Episciences Insights',
@@ -23,19 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     es: 'Panel editorial para revistas: lectores, autoría, temas y entidades financiadoras.',
   };
 
-  return {
+  return buildSectionMetadata({
+    locale: loc,
+    section: 'journals',
     title: titles[loc],
     description: descriptions[loc],
-    alternates: {
-      canonical: `${siteUrl}/${loc}/journals/`,
-      languages: {
-        'x-default': `${siteUrl}/en/journals/`,
-        en: `${siteUrl}/en/journals/`,
-        fr: `${siteUrl}/fr/journals/`,
-        es: `${siteUrl}/es/journals/`,
-      },
-    },
-  };
+  });
 }
 
 export default function JournalPage() {

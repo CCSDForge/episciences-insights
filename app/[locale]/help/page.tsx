@@ -3,6 +3,7 @@ import HelpSection from '@/components/sections/HelpSection';
 import { Locale } from '@/lib/i18n/translations';
 import { getCorpusStats } from '@/lib/data';
 import { getHelpPageData } from '@/lib/help';
+import { buildSectionMetadata } from '@/lib/metadata';
 
 export function generateStaticParams() {
   return [{ locale: 'en' }, { locale: 'fr' }, { locale: 'es' }];
@@ -11,23 +12,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const loc = (locale === 'fr' || locale === 'es' ? locale : 'en') as Locale;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://insights.episciences.org';
-
   const helpData = getHelpPageData(loc);
 
-  return {
+  return buildSectionMetadata({
+    locale: loc,
+    section: 'help',
     title: `${helpData.frontmatter.title} - Episciences Insights`,
     description: helpData.frontmatter.subtitle,
-    alternates: {
-      canonical: `${siteUrl}/${loc}/help/`,
-      languages: {
-        'x-default': `${siteUrl}/en/help/`,
-        en: `${siteUrl}/en/help/`,
-        fr: `${siteUrl}/fr/help/`,
-        es: `${siteUrl}/es/help/`,
-      },
-    },
-  };
+  });
 }
 
 export default async function HelpPage({ params }: { params: Promise<{ locale: string }> }) {

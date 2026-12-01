@@ -5,7 +5,7 @@
   "scripts": {
     "postinstall": "node scripts/setup-geo.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/setup-geo.mjs && node scripts/compress-data.mjs",
+    "prebuild": "node scripts/setup-geo.mjs && node scripts/compress-data.mjs && node scripts/generate-llm-exports.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -17,7 +17,8 @@
     "collect": "node scripts/fetch-data.mjs",
     "collect:links": "node scripts/collect-links.mjs",
     "sync:dois": "node scripts/sync-dois.mjs",
-    "compress": "node scripts/compress-data.mjs"
+    "compress": "node scripts/compress-data.mjs",
+    "generate:llm": "node scripts/generate-llm-exports.mjs"
   },
   "dependencies": {
     "d3-force": "^3.0.0",

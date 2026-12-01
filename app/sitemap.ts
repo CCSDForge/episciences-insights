@@ -1,10 +1,16 @@
 import type { MetadataRoute } from 'next';
+import { getCorpusStats, getLastUpdated } from '@/lib/data';
+import { getSiteUrl } from '@/lib/metadata';
 
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://insights.episciences.org';
-  const lastModified = new Date();
+  const siteUrl = getSiteUrl();
+  const corpusStats = getCorpusStats();
+  const collectedDate = corpusStats.collectedAt || getLastUpdated();
+  const parsed = collectedDate ? new Date(collectedDate) : null;
+  const lastModified = parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date();
+
   const locales = ['en', 'fr', 'es'] as const;
   const sections = ['journals', 'institutions', 'platform', 'usage', 'reach', 'topics', 'funders', 'open-science', 'network', 'help'] as const;
 

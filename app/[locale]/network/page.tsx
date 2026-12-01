@@ -5,6 +5,7 @@ import { getCorpusStats, getFunders } from '@/lib/data';
 import NetworkExplorer from '@/components/NetworkExplorer';
 import { Locale } from '@/lib/i18n/translations';
 import { getDictionary } from '@/lib/i18n/getDictionary';
+import { buildSectionMetadata } from '@/lib/metadata';
 
 export function generateStaticParams() {
   return [{ locale: 'en' }, { locale: 'fr' }, { locale: 'es' }];
@@ -13,7 +14,6 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const loc = (locale === 'fr' || locale === 'es' ? locale : 'en') as Locale;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://insights.episciences.org';
 
   const titles: Record<Locale, string> = {
     en: 'Network Explorer - Episciences Insights',
@@ -27,27 +27,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     es: 'Análisis interactivo de redes de cofinanciamiento, colaboraciones internacionales, clasificaciones MSC y temas de investigación para Episciences.',
   };
 
-  return {
+  return buildSectionMetadata({
+    locale: loc,
+    section: 'network',
     title: titles[loc],
     description: descriptions[loc],
-    alternates: {
-      canonical: `${siteUrl}/${loc}/network/`,
-      languages: {
-        'x-default': `${siteUrl}/en/network/`,
-        en: `${siteUrl}/en/network/`,
-        fr: `${siteUrl}/fr/network/`,
-        es: `${siteUrl}/es/network/`,
-      },
-    },
-    openGraph: {
-      title: titles[loc],
-      description: descriptions[loc],
-      url: `${siteUrl}/${loc}/network/`,
-      siteName: 'Episciences Insights',
-      locale: loc === 'fr' ? 'fr_FR' : loc === 'es' ? 'es_ES' : 'en_US',
-      type: 'website',
-    },
-  };
+  });
 }
 
 export default async function LocaleNetworkPage({ params }: { params: Promise<{ locale: string }> }) {

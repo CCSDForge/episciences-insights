@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import TopicsSection from '@/components/sections/TopicsSection';
 import { Locale } from '@/lib/i18n/translations';
+import { buildSectionMetadata } from '@/lib/metadata';
 
 export function generateStaticParams() {
   return [{ locale: 'en' }, { locale: 'fr' }, { locale: 'es' }];
@@ -9,7 +10,6 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const loc = (locale === 'fr' || locale === 'es' ? locale : 'en') as Locale;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://insights.episciences.org';
 
   const titles: Record<Locale, string> = {
     fr: 'Paysage thématique & MSC 2020 - Episciences Insights',
@@ -23,19 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     es: 'Áreas temáticas de investigación, Objetivos de Desarrollo Sostenible (ODS) y clasificaciones matemáticas MSC 2020.',
   };
 
-  return {
+  return buildSectionMetadata({
+    locale: loc,
+    section: 'topics',
     title: titles[loc],
     description: descriptions[loc],
-    alternates: {
-      canonical: `${siteUrl}/${loc}/topics/`,
-      languages: {
-        'x-default': `${siteUrl}/en/topics/`,
-        en: `${siteUrl}/en/topics/`,
-        fr: `${siteUrl}/fr/topics/`,
-        es: `${siteUrl}/es/topics/`,
-      },
-    },
-  };
+  });
 }
 
 export default function TopicsPage() {

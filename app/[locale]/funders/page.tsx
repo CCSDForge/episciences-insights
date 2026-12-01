@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import FundersSection from '@/components/sections/FundersSection';
 import { Locale } from '@/lib/i18n/translations';
+import { buildSectionMetadata } from '@/lib/metadata';
 
 export function generateStaticParams() {
   return [{ locale: 'en' }, { locale: 'fr' }, { locale: 'es' }];
@@ -9,7 +10,6 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const loc = (locale === 'fr' || locale === 'es' ? locale : 'en') as Locale;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://insights.episciences.org';
 
   const titles: Record<Locale, string> = {
     fr: 'Impact des financeurs - Episciences Insights',
@@ -23,19 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     es: 'Organismos de financiación de la investigación, cronología de subvenciones y redes de cofinanciamiento.',
   };
 
-  return {
+  return buildSectionMetadata({
+    locale: loc,
+    section: 'funders',
     title: titles[loc],
     description: descriptions[loc],
-    alternates: {
-      canonical: `${siteUrl}/${loc}/funders/`,
-      languages: {
-        'x-default': `${siteUrl}/en/funders/`,
-        en: `${siteUrl}/en/funders/`,
-        fr: `${siteUrl}/fr/funders/`,
-        es: `${siteUrl}/es/funders/`,
-      },
-    },
-  };
+  });
 }
 
 export default function FundersPage() {

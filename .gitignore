@@ -72,3 +72,8 @@ GEMINI.md
 # Generated geo assets from world-atlas
 /public/geo/*
 !/public/geo/.gitkeep
+
+# Generated LLM exports
+/public/llms.txt
+/public/llms-full.txt
+/public/llm/
