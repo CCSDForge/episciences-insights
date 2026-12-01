@@ -1,4 +1,5 @@
 import React from 'react';
+import Script from 'next/script';
 import { Manrope, Noto_Sans } from 'next/font/google';
 import '@/app/globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -57,11 +58,14 @@ export default function RootHtmlShell({
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
           />
         )}
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body
         className={`${manrope.variable} ${notoSans.variable} font-sans antialiased h-full bg-zinc-50 dark:bg-black text-zinc-900 dark:text-zinc-100`}
       >
+        {/* eslint-disable-next-line @next/next/no-before-interactive-script-outside-document */}
+        <Script id="theme-init" strategy="beforeInteractive">
+          {THEME_INIT_SCRIPT}
+        </Script>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
