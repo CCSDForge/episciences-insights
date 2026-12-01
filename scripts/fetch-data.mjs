@@ -115,6 +115,7 @@ export async function run() {
   console.log(`Starting collection for ${dois.length} DOIs (concurrency: ${CONCURRENCY})...`);
 
   let notFoundInOpenAlex = 0;
+  let fallbackEpisciences = 0;
   let foundInOpenAire = 0;
   let foundInEpisciences = 0;
   let transientFailures = 0;
@@ -138,6 +139,14 @@ export async function run() {
 
     if (openAlexData === null) {
       notFoundInOpenAlex++;
+      if (episciencesExport) {
+        if (openAireResult) foundInOpenAire++;
+        foundInEpisciences++;
+        fallbackEpisciences++;
+        itemResult = mergePublication(null, openAireResult, episciencesExport, doi);
+      } else if (docid === undefined || episciencesExport === null) {
+        logNotFound('Episciences', doi);
+      }
     } else if (openAlexData === undefined) {
       transientFailures++;
       console.error(`[${i + 1}/${dois.length}] [SKIP] Transient failure for ${doi}`);
@@ -157,8 +166,8 @@ export async function run() {
 
     processedCount++;
     if (processedCount % 100 === 0 || processedCount === dois.length) {
-      const mergedCount = processedCount - notFoundInOpenAlex - transientFailures;
-      console.log(`[${processedCount}/${dois.length}] processed — ${mergedCount} merged, ${notFoundInOpenAlex} not found (OpenAlex), ${foundInOpenAire} enriched (OpenAIRE), ${foundInEpisciences} enriched (Episciences)`);
+      const mergedCount = processedCount - (notFoundInOpenAlex - fallbackEpisciences) - transientFailures;
+      console.log(`[${processedCount}/${dois.length}] processed — ${mergedCount} merged (${fallbackEpisciences} fallback), ${notFoundInOpenAlex} not found (OpenAlex), ${foundInOpenAire} enriched (OpenAIRE), ${foundInEpisciences} enriched (Episciences)`);
     }
 
     return itemResult;
@@ -187,7 +196,7 @@ export async function run() {
 
   const pct = (n) => (results.length > 0 ? ((100 * n) / results.length).toFixed(1) : '0.0');
   compressData();
-  console.log(`  Not found in OpenAlex  : ${notFoundInOpenAlex}`);
+  console.log(`  Not found in OpenAlex  : ${notFoundInOpenAlex} (${fallbackEpisciences} via Episciences fallback)`);
   console.log(`  Enriched by OpenAIRE   : ${foundInOpenAire} (${pct(foundInOpenAire)}%)`);
   console.log(`  Enriched by Episciences: ${foundInEpisciences} (${pct(foundInEpisciences)}%)`);
   console.log(`  Transient failures     : ${transientFailures}`);

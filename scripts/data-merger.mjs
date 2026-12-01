@@ -504,18 +504,88 @@ function extractOpenScience(openAireResult) {
   };
 }
 
+function normalizeOrcid(value) {
+  const raw = (typeof value === 'string' ? value : value?.value || '').trim();
+  if (!raw) return null;
+  if (/^https?:\/\/orcid\.org\//i.test(raw)) return raw.replace(/^http:/i, 'https:');
+  return `https://orcid.org/${raw}`;
+}
+
 /**
- * Combines a raw OpenAlex work, an (optional) raw OpenAIRE
- * research-product, and the (optional) Episciences platform export into
- * the final Publication record.
+ * Fallback base record built from the Episciences platform export when a
+ * DOI is not yet indexed by OpenAlex (e.g. freshly published articles).
+ * OpenAlex-only fields (SDGs, topics, citations) stay empty until OpenAlex
+ * picks the DOI up on a subsequent collection run.
+ */
+function transformEpisciences(episciencesExport, sourceDoi) {
+  const current = episciencesExport?.database?.current;
+  const article = episciencesExport?.journal?.journal_article;
+  const journalMeta = episciencesExport?.journal?.journal_metadata;
+
+  const rawTitle = asArray(article?.titles?.title)
+    .map((t) => (typeof t === 'string' ? t : t?.value))
+    .find(Boolean);
+
+  const pubDateStr = current?.dates?.publication_date || '';
+  const year =
+    Number(article?.publication_date?.year) ||
+    Number(String(pubDateStr).slice(0, 4)) ||
+    undefined;
+
+  const issn = asArray(journalMeta?.issn)
+    .map((x) => (typeof x === 'string' ? x : x?.value))
+    .find(Boolean);
+
+  const authors = asArray(article?.contributors?.person_name)
+    .map((p) => {
+      const name = cleanText([p.given_name, p.surname].filter(Boolean).join(' '));
+      if (!name) return null;
+      return {
+        name,
+        orcid: normalizeOrcid(p.ORCID),
+        institutions: [],
+      };
+    })
+    .filter(Boolean);
+
+  const cleanDoi = (sourceDoi || '').replace(/^https?:\/\/doi\.org\//i, '').trim();
+
+  return {
+    doi: cleanDoi ? `https://doi.org/${cleanDoi}` : undefined,
+    title: cleanText(rawTitle) || '',
+    year,
+    journal: {
+      name: cleanText(current?.journal?.name),
+      issn,
+      id: undefined,
+      code: current?.journal?.code,
+    },
+    authors,
+    sdgs: [],
+    awards: [],
+    primary_topic: null,
+    topics: [],
+    referenced_works_count: 0,
+    related_works: [],
+  };
+}
+
+/**
+ * Combines a raw OpenAlex work (or, when absent, the Episciences platform
+ * export as a fallback), an (optional) raw OpenAIRE research-product, and
+ * the (optional) Episciences platform export into the final Publication record.
  *
- * @param {object} openAlexData
+ * @param {object|null} openAlexData
  * @param {object} [openAireResult]
  * @param {object} [episciencesExport]
  * @param {string} [sourceDoi] The canonical Episciences DOI being collected
  */
 export function mergePublication(openAlexData, openAireResult, episciencesExport, sourceDoi) {
-  const base = transformOpenAlex(openAlexData);
+  if (!openAlexData && !episciencesExport) return null;
+
+  const base = openAlexData
+    ? transformOpenAlex(openAlexData)
+    : transformEpisciences(episciencesExport, sourceDoi);
 
   // Preserve the requested canonical Episciences DOI if provided,
   // preventing OpenAlex from replacing it with an external publisher's DOI (e.g. Wiley).

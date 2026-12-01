@@ -13,7 +13,7 @@ export class OpenAlexClient {
     this.apiKey = options.apiKey || process.env.OPENALEX_API_KEY || '';
     this.cacheDir = path.resolve(options.cacheDir || './.cache/openalex');
     this.cacheDurationMs = (Number(options.cacheDays) || 30) * 24 * 60 * 60 * 1000;
-    this.notFoundCacheDurationMs = (Number(options.notFoundCacheHours) || 24) * 60 * 60 * 1000;
+    this.notFoundCacheDurationMs = (Number(options.notFoundCacheHours) || 1) * 60 * 60 * 1000;
     this.delayMs = options.delayMs !== undefined ? Number(options.delayMs) : 200;
     this.onNotFound = options.onNotFound || (() => {});
     this.lastRequestTime = 0;

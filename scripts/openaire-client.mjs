@@ -20,7 +20,7 @@ export class OpenAireClient {
     this.baseUrl = options.apiUrl || process.env.OPENAIRE_API_URL || 'https://api.openaire.eu/graph/v3/research-products';
     this.cacheDir = path.resolve(options.cacheDir || './.cache/openaire');
     this.cacheDurationMs = (Number(options.cacheDays) || 30) * 24 * 60 * 60 * 1000;
-    this.notFoundCacheDurationMs = (Number(options.notFoundCacheHours) || 24) * 60 * 60 * 1000;
+    this.notFoundCacheDurationMs = (Number(options.notFoundCacheHours) || 1) * 60 * 60 * 1000;
     this.onNotFound = options.onNotFound || (() => {});
 
     // Safe floor even at the full 7200/h budget (2 req/s); tightened
