@@ -385,6 +385,16 @@ export interface Translations {
     kpiRepositoriesDesc: string;
     funderVolumeTitle: string;
     funderVolumeDesc: string;
+    funderPublicationsLabel: string;
+    funderAwardsLabel: string;
+    funderTableFunder: string;
+    funderTableArticles: string;
+    funderTableGrants: string;
+    funderTableFootnote: string;
+    funderTableSearchPlaceholder: string;
+    funderTableShowAll: string;
+    funderTableCount: string;
+    funderTableNoMatch: string;
     affiliatedCountries: string;
     representedWorldwide: string;
     affiliatedInstitutions: string;

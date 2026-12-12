@@ -76,7 +76,8 @@ interface DashboardData {
   funders: FundersFile;
   stats: { totalPubs: number; totalSdgs: number; totalFunders: number };
   sdgData: { name: string; value: number }[];
-  funderData: { name: string; value: number }[];
+  funderData: { name: string; value: number; awardsCount: number }[];
+  allFunderData: { name: string; value: number; awardsCount: number }[];
   institutionData: { name: string; count: number; ror: string | null }[];
   institutionsList: InstitutionItem[];
   peerReviewStats: PeerReviewDelayStats;
@@ -287,14 +288,26 @@ export function DashboardProvider({ initialData, usageSummary, funders = {}, chi
     return Object.entries(counts).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
   }, [filteredData]);
 
-  const funderData = useMemo(() => {
-    const counts: Record<string, number> = {};
-    filteredData.forEach(p => p.awards.forEach(a => { counts[a.funder] = (counts[a.funder] || 0) + 1; }));
-    return Object.entries(counts)
-      .map(([name, value]) => ({ name, value }))
-      .sort((a, b) => b.value - a.value)
-      .slice(0, funderLimit);
-  }, [filteredData, funderLimit]);
+  const allFunderData = useMemo(() => {
+    const pubCounts: Record<string, number> = {};
+    const awardCounts: Record<string, number> = {};
+    filteredData.forEach((p) => {
+      const seenInPub = new Set<string>();
+      p.awards.forEach((a) => {
+        if (!a.funder) return;
+        awardCounts[a.funder] = (awardCounts[a.funder] || 0) + 1;
+        seenInPub.add(a.funder);
+      });
+      seenInPub.forEach((funder) => {
+        pubCounts[funder] = (pubCounts[funder] || 0) + 1;
+      });
+    });
+    return Object.entries(pubCounts)
+      .map(([name, value]) => ({ name, value, awardsCount: awardCounts[name] || value }))
+      .sort((a, b) => b.value - a.value || b.awardsCount - a.awardsCount);
+  }, [filteredData]);
+
+  const funderData = useMemo(() => allFunderData.slice(0, funderLimit), [allFunderData, funderLimit]);
 
   const institutionData = useMemo(() => {
     const counts: Record<string, { name: string; count: number; ror: string | null }> = {};
@@ -521,7 +534,7 @@ export function DashboardProvider({ initialData, usageSummary, funders = {}, chi
     <DashboardContext value={{
       state: { yearFilter, funderFilter, journalFilter, institutionFilter, funderLimit, institutionLimit, countryLimit, topicLimit, topicDomainFilter },
       actions: { setYearFilter, setFunderFilter, setJournalFilter, setInstitutionFilter, resetFilters, setFunderLimit, setInstitutionLimit, setCountryLimit, setTopicLimit, setTopicDomainFilter },
-      data: { isLoading, initialData: publications, filteredData, platformFilteredData, platformPeerReviewStats, usageSummary, funders, stats, sdgData, funderData, institutionData, institutionsList, peerReviewStats, countryData, topCountriesData, globalReachStats, topicData, topicDomains, years, allFunders, journals, openScienceStats },
+      data: { isLoading, initialData: publications, filteredData, platformFilteredData, platformPeerReviewStats, usageSummary, funders, stats, sdgData, funderData, allFunderData, institutionData, institutionsList, peerReviewStats, countryData, topCountriesData, globalReachStats, topicData, topicDomains, years, allFunders, journals, openScienceStats },
     }}>
       {children}
     </DashboardContext>

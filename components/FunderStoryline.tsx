@@ -37,9 +37,12 @@ export default function FunderStoryline({ data }: FunderStorylineProps) {
 
   const { chartData, series, colorByName, totalFunders } = useMemo(() => {
     const totalsByFunder: Record<string, number> = {};
-    data.forEach((p) => p.awards.forEach((a) => {
-      if (a.funder) totalsByFunder[a.funder] = (totalsByFunder[a.funder] || 0) + 1;
-    }));
+    data.forEach((p) => {
+      const seen = new Set(p.awards.map((a) => a.funder).filter(Boolean));
+      seen.forEach((funder) => {
+        totalsByFunder[funder] = (totalsByFunder[funder] || 0) + 1;
+      });
+    });
 
     const topFunders = Object.entries(totalsByFunder)
       .sort((a, b) => b[1] - a[1])

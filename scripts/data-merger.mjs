@@ -253,13 +253,20 @@ function transformOpenAlex(data) {
   };
 }
 
+function upgradeSourceForEpisciences(source) {
+  if (source === 'both') return 'all';
+  if (source === 'openalex' || source === 'openaire') return 'both';
+  return source;
+}
+
 /**
- * Reconciles OpenAlex `awards` against OpenAIRE `projects`: dedupes
- * ANR-code variants (e.g. "20-CE91-0006" vs "ANR-20-CE91-0006") that
- * OpenAlex sometimes lists as separate grants, and enriches matches with
- * the official `code`/`acronym` and OpenAIRE's cleaner funder name.
+ * Reconciles OpenAlex `awards` against OpenAIRE `projects` and Episciences
+ * `database.current.fundings`: dedupes ANR-code variants (e.g. "20-CE91-0006"
+ * vs "ANR-20-CE91-0006") that OpenAlex sometimes lists as separate grants,
+ * enriches matches with the official `code`/`acronym`, project title, cleaner
+ * funder name, and optional ROR hint, and appends any remaining grants.
  */
-function mergeAwards(openAlexAwards, openAireProjects) {
+function mergeAwards(openAlexAwards, openAireProjects, episciencesFundings) {
   const awards = openAlexAwards.map((a) => ({ ...a }));
 
   for (const project of openAireProjects || []) {
@@ -287,15 +294,75 @@ function mergeAwards(openAlexAwards, openAireProjects) {
     }
   }
 
-  // Collapse remaining ANR-code duplicates left over from OpenAlex alone.
+  for (const item of episciencesFundings || []) {
+    const funderName = cleanText(item?.funder?.name) || undefined;
+    const funderRorUrl = normalizeRor(item?.funder?.ror);
+    const funderRor = funderRorUrl ? funderRorUrl.replace(/^https?:\/\/ror\.org\//i, '') : undefined;
+    // Skip free-text statement-only entries and funderless numeric grant collisions.
+    if (!funderName && !funderRor) continue;
+
+    const rawNumber = item?.award?.number != null ? cleanText(String(item.award.number)) : undefined;
+    const number = rawNumber && !/^unidentified$/i.test(rawNumber) ? rawNumber : undefined;
+    const title = cleanText(item?.award?.title) || undefined;
+    const acronym = cleanText(item?.award?.acronym) || undefined;
+    const normalizedCode = normalizeAwardCode(number);
+
+    if (normalizedCode) {
+      const match = awards.find((a) => a.id && normalizeAwardCode(a.id) === normalizedCode);
+      if (match) {
+        if (!match.code && number) match.code = number;
+        if (!match.acronym && acronym) match.acronym = acronym;
+        if (!match.funder && funderName) match.funder = funderName;
+        if ((!match.name || match.name === match.funder) && title) match.name = title;
+        if (!match.funder_id && !match.funder_ror && funderRor) match.funder_ror = funderRor;
+        match.source = upgradeSourceForEpisciences(match.source);
+      } else {
+        awards.push({
+          name: title || funderName || number,
+          id: number,
+          code: number,
+          ...(acronym ? { acronym } : {}),
+          funder: funderName || funderRor,
+          ...(funderRor ? { funder_ror: funderRor } : {}),
+          source: 'episciences',
+        });
+      }
+    } else {
+      const match = awards.find(
+        (a) =>
+          (funderRor && a.funder_ror === funderRor) ||
+          (funderName && a.funder && stripAccentsLower(a.funder) === stripAccentsLower(funderName))
+      );
+      if (match) {
+        if (!match.acronym && acronym) match.acronym = acronym;
+        if (!match.funder_id && !match.funder_ror && funderRor) match.funder_ror = funderRor;
+        match.source = upgradeSourceForEpisciences(match.source);
+      } else {
+        awards.push({
+          name: title || funderName || funderRor,
+          ...(acronym ? { acronym } : {}),
+          funder: funderName || funderRor,
+          ...(funderRor ? { funder_ror: funderRor } : {}),
+          source: 'episciences',
+        });
+      }
+    }
+  }
+
+  // Collapse remaining ANR-code or codeless duplicates left over after merging.
   const seen = new Map();
   for (const award of awards) {
-    const key = normalizeAwardCode(award.id) || `${award.funder}::${award.name}`;
+    const key =
+      normalizeAwardCode(award.id) ||
+      `codeless::${award.funder_ror || stripAccentsLower(award.funder) || award.name}`;
     if (!seen.has(key)) {
       seen.set(key, award);
     } else {
       const existing = seen.get(key);
-      if (!existing.code && award.code) Object.assign(existing, award);
+      if (!existing.code && award.code) existing.code = award.code;
+      if (!existing.acronym && award.acronym) existing.acronym = award.acronym;
+      if (!existing.funder_ror && award.funder_ror) existing.funder_ror = award.funder_ror;
+      if (!existing.funder_id && award.funder_id) existing.funder_id = award.funder_id;
     }
   }
 
@@ -595,7 +662,7 @@ export function mergePublication(openAlexData, openAireResult, episciencesExport
   }
 
   base.journal = repairJournal(base.journal, openAireResult, episciencesExport, sourceDoi);
-  base.awards = mergeAwards(base.awards, openAireResult?.projects);
+  base.awards = mergeAwards(base.awards, openAireResult?.projects, episciencesExport?.database?.current?.fundings);
   base.authors = enrichOrcids(base.authors, openAireResult?.authors);
   base.authors = mergeEpisciencesAffiliations(base.authors, episciencesExport);
   base.open_science = extractOpenScience(openAireResult);

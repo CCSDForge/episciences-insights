@@ -17,6 +17,7 @@ import WorldMap from '@/components/WorldMap';
 import CountryInstitutionsExplorer from '@/components/CountryInstitutionsExplorer';
 import TopicTreeMap from '@/components/TopicTreeMap';
 import FunderStoryline from '@/components/FunderStoryline';
+import FunderSummaryTable from '@/components/FunderSummaryTable';
 import OverlayRepositorySpectrum from '@/components/OverlayRepositorySpectrum';
 import GlobalFilterBar from '@/components/GlobalFilterBar';
 
@@ -33,7 +34,7 @@ export default function JournalSection() {
   const { t } = useTranslation();
   const { state, data } = useDashboard();
   const { journalFilter } = state;
-  const { filteredData, usageSummary, funderData, countryData } = data;
+  const { filteredData, usageSummary, allFunderData, countryData } = data;
 
   // View state for topics quadrant
   const [topicView, setTopicView] = useState<'treemap' | 'network' | 'msc'>('treemap');
@@ -638,11 +639,12 @@ export default function JournalSection() {
 
             <ChartExportMenu
               targetRef={fundersRef}
-              data={funderData}
+              data={allFunderData}
               filename={`episciences-journal-funders-${journalFilter}`}
               csvColumns={[
                 { key: 'name', header: 'Funder_Name' },
                 { key: 'value', header: 'Publications_Count' },
+                { key: 'awardsCount', header: 'Awards_Count' },
               ]}
             />
           </div>
@@ -656,26 +658,7 @@ export default function JournalSection() {
           </div>
 
           {/* Funder Top Breakdown */}
-          <div className="space-y-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-              {t.journalSection.topFundingAgencies}
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {funderData.slice(0, 6).map((f) => (
-                <div
-                  key={f.name}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 p-2.5 text-xs"
-                >
-                  <span className="font-semibold text-zinc-800 dark:text-zinc-200 truncate" title={f.name}>
-                    {f.name}
-                  </span>
-                  <span className="rounded-md bg-white dark:bg-zinc-700 px-2 py-0.5 text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
-                    {f.value}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <FunderSummaryTable title={t.journalSection.topFundingAgencies} funders={allFunderData} />
         </div>
       </div>
     </section>

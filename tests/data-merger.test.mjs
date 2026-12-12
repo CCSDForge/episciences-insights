@@ -282,6 +282,175 @@ describe('mergePublication', () => {
       overlay_repository: 'HAL',
     });
   });
+
+  it('reconciles Episciences fundings with OpenAlex and OpenAIRE awards, adds coded/codeless Episciences grants, and skips statement-only or funderless entries', () => {
+    const work = makeOpenAlexWork({
+      grants: [
+        {
+          funder_display_name: 'Agence Nationale de la Recherche',
+          award_id: '20-CE91-0006',
+          funder_id: 'https://openalex.org/F4320320883',
+        },
+        {
+          funder_display_name: 'Deutsche Forschungsgemeinschaft',
+          award_id: '389792660',
+          funder_id: 'https://openalex.org/F4320320879',
+        },
+      ],
+    });
+    const openAire = {
+      projects: [
+        {
+          code: 'ANR-20-CE91-0006',
+          acronym: 'ALGO',
+          title: 'Official OpenAIRE Title',
+          funder: 'ANR',
+        },
+      ],
+    };
+    const epiExport = {
+      database: {
+        current: {
+          journal: { name: 'Discrete Mathematics & Theoretical Computer Science', code: 'dmtcs' },
+          fundings: [
+            {
+              award: {
+                number: 'ANR-20-CE91-0006',
+                title: 'Episciences Title Should Not Overwrite OpenAIRE',
+                acronym: 'EPILGO',
+              },
+              funder: {
+                name: 'French National Research Agency (ANR)',
+                ror: 'https://ror.org/00rbzpz17',
+              },
+            },
+            {
+              award: {
+                number: '389792660',
+                title: 'Foundations of Perspicuous Software Systems',
+                acronym: 'IMPACT',
+              },
+              funder: {
+                name: 'Deutsche Forschungsgemeinschaft',
+                ror: 'https://ror.org/018mejw64',
+              },
+            },
+            {
+              award: {
+                number: 'PTDC/CCI-BIO/29266/2017',
+                title: 'Deep Drug Discovery and Deployment',
+                acronym: 'D4',
+              },
+              funder: {
+                name: 'Fundação para a Ciência e a Tecnologia, I.P.',
+                ror: 'https://ror.org/00snfqn58',
+              },
+            },
+            {
+              award: { number: null, title: null, acronym: null },
+              funder: { name: 'Natural Sciences and Engineering Research Council of Canada', ror: null },
+            },
+            {
+              // Codeless duplicate of the same funder already on the publication (OpenAlex F4320320883)
+              award: { number: null, title: null, acronym: null },
+              funder: { name: 'ANR', ror: 'https://ror.org/00rbzpz17' },
+            },
+            {
+              // Statement-only entry with no funder: skipped
+              award: { number: null, title: null, acronym: null },
+              funder: { name: null, ror: null },
+              statement: 'Supported by MESR',
+            },
+            {
+              // Funderless numeric grant entry: skipped
+              award: { number: '107500', title: 'Unrelated Innovate UK Collision', acronym: null },
+              funder: { name: null, ror: null },
+            },
+          ],
+        },
+      },
+    };
+
+    const pub = mergePublication(work, openAire, epiExport);
+    expect(pub.awards).toHaveLength(4);
+
+    // Existing OpenAlex + OpenAIRE award becomes 'all' and keeps OpenAIRE title/code/acronym
+    const anr = pub.awards.find((a) => a.code === 'ANR-20-CE91-0006');
+    expect(anr).toMatchObject({
+      name: 'Official OpenAIRE Title',
+      acronym: 'ALGO',
+      funder: 'ANR',
+      funder_id: 'F4320320883',
+      source: 'all',
+    });
+
+    // Existing OpenAlex-only award becomes 'both', upgrades name from funder display name to project title, adds code & acronym
+    const dfg = pub.awards.find((a) => a.id === '389792660');
+    expect(dfg).toMatchObject({
+      name: 'Foundations of Perspicuous Software Systems',
+      code: '389792660',
+      acronym: 'IMPACT',
+      funder: 'Deutsche Forschungsgemeinschaft',
+      funder_id: 'F4320320879',
+      source: 'both',
+    });
+
+    // New coded Episciences funding keeps short funder_ror hint and source 'episciences'
+    const fct = pub.awards.find((a) => a.id === 'PTDC/CCI-BIO/29266/2017');
+    expect(fct).toEqual({
+      name: 'Deep Drug Discovery and Deployment',
+      id: 'PTDC/CCI-BIO/29266/2017',
+      code: 'PTDC/CCI-BIO/29266/2017',
+      acronym: 'D4',
+      funder: 'Fundação para a Ciência e a Tecnologia, I.P.',
+      funder_ror: '00snfqn58',
+      source: 'episciences',
+    });
+
+    // New codeless Episciences funding omits id
+    const nserc = pub.awards.find((a) => a.funder === 'Natural Sciences and Engineering Research Council of Canada');
+    expect(nserc).toEqual({
+      name: 'Natural Sciences and Engineering Research Council of Canada',
+      funder: 'Natural Sciences and Engineering Research Council of Canada',
+      source: 'episciences',
+    });
+    expect('id' in nserc).toBe(false);
+  });
+
+  it('extracts database.current.fundings during Episciences-only fallback when OpenAlex returns null', () => {
+    const epiExport = {
+      database: {
+        current: {
+          journal: { name: 'Logical Methods in Computer Science', code: 'lmcs' },
+          dates: { publication_date: '2025-01-10' },
+          fundings: [
+            {
+              award: { number: '0644306', title: 'CAREER Grant', acronym: null },
+              funder: { name: 'National Science Foundation', ror: 'https://ror.org/021nxhr62' },
+            },
+          ],
+        },
+      },
+      journal: {
+        journal_article: {
+          titles: { title: 'Fallback Paper' },
+          contributors: { person_name: [] },
+        },
+      },
+    };
+
+    const pub = mergePublication(null, null, epiExport, '10.46298/lmcs-21(1:1)2025');
+    expect(pub.awards).toEqual([
+      {
+        name: 'CAREER Grant',
+        id: '0644306',
+        code: '0644306',
+        funder: 'National Science Foundation',
+        funder_ror: '021nxhr62',
+        source: 'episciences',
+      },
+    ]);
+  });
 });
 
 describe('mergeEpisciencesAffiliations', () => {

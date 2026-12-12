@@ -27,7 +27,10 @@ function makePub(overrides: Partial<Publication> = {}): Publication {
       },
     ],
     sdgs: [{ id: 'SDG4', label: 'Quality Education', score: 0.9 }],
-    awards: [{ name: 'Grant A', id: 'ANR-1', funder: 'ANR', source: 'both' }],
+    awards: [
+      { name: 'Grant A', id: 'ANR-1', funder: 'ANR', source: 'both' },
+      { name: 'Grant A2', id: 'ANR-2', funder: 'ANR', source: 'openalex' },
+    ],
     primary_topic: { id: 'T1', name: 'Graph Theory', subfield: 'Discrete Math', field: 'Mathematics', domain: 'Physical Sciences' },
     topics: [],
     referenced_works_count: 10,
@@ -119,6 +122,10 @@ describe('DashboardContext', () => {
       ['lmcs', 'Logical Methods in Computer Science'],
     ]);
     expect(data.allFunders).toEqual(['ANR', 'ERC']);
+    expect(data.funderData).toEqual([
+      { name: 'ANR', value: 1, awardsCount: 2 },
+      { name: 'ERC', value: 1, awardsCount: 1 },
+    ]);
     expect(data.topicDomains).toEqual(['Computer Science', 'Physical Sciences']);
 
     // CNRS appears on 2 authors in the same pub: count=1 pub, affiliationsCount=2

@@ -46,6 +46,7 @@ type FunderView = 'overview' | 'network' | 'matrix' | 'cluster' | 'sankey' | 'fl
 
 export default function FundersSection() {
   const { t } = useTranslation();
+  const formatNum = (n: number) => new Intl.NumberFormat(t.localeTag).format(n);
   const { state, actions, data } = useDashboard();
   const { funderFilter, funderLimit } = state;
   const { setFunderFilter, setFunderLimit } = actions;
@@ -248,8 +249,9 @@ export default function FundersSection() {
                     <button
                       key={limit}
                       type="button"
+                      aria-pressed={funderLimit === limit}
                       onClick={() => setFunderLimit(limit)}
-                      className={`px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
+                      className={`px-4 py-1.5 text-xs font-black uppercase tracking-widest rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--episciences-cyan-01)] ${
                         funderLimit === limit
                           ? 'bg-white dark:bg-zinc-700 text-[var(--episciences-cyan-03)] dark:text-[var(--episciences-cyan-00)] shadow-xs'
                           : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
@@ -266,12 +268,20 @@ export default function FundersSection() {
                   csvColumns={[
                     { key: 'name', header: 'Funder_Name' },
                     { key: 'value', header: 'Publications_Count' },
+                    { key: 'awardsCount', header: 'Awards_Count' },
                   ]}
                 />
               </div>
             </div>
 
-            <div ref={funderVolumeChartRef} className="overflow-y-auto overflow-x-hidden pr-2 border border-zinc-100 rounded-xl dark:border-zinc-800 p-4 bg-zinc-50/30 dark:bg-zinc-950/30" style={{ height: '520px' }}>
+            <div
+              ref={funderVolumeChartRef}
+              tabIndex={0}
+              role="region"
+              aria-label={t.dashboard.funderVolumeTitle}
+              className="overflow-y-auto overflow-x-hidden pr-2 border border-zinc-100 rounded-xl dark:border-zinc-800 p-4 bg-zinc-50/30 dark:bg-zinc-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--episciences-cyan-01)]"
+              style={{ height: '520px' }}
+            >
               <div style={{ height: `${Math.max(400, funderData.length * 40)}px`, width: '100%' }}>
                 <ChartContainer width="100%" height="100%">
                   <BarChart data={funderData} layout="vertical" margin={{ left: 20, right: 40, top: 20, bottom: 20 }}>
@@ -285,10 +295,28 @@ export default function FundersSection() {
                       tickLine={false}
                     />
                     <Tooltip
-                      contentStyle={{ borderRadius: '16px', border: '1px solid #e5e7eb', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)', padding: '16px', backgroundColor: '#ffffff' }}
-                      labelStyle={{ color: '#111827', fontWeight: '800', marginBottom: '8px', fontSize: '14px' }}
-                      itemStyle={{ color: '#0aa0be', fontWeight: '700' }}
                       cursor={{ fill: 'rgba(10, 160, 190, 0.05)' }}
+                      content={({ active, payload }) => {
+                        if (!active || !payload || !payload.length) return null;
+                        const entry = payload[0].payload as { name: string; value: number; awardsCount: number };
+                        return (
+                          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 shadow-xl text-xs space-y-1.5">
+                            <p className="font-extrabold text-zinc-900 dark:text-zinc-50 text-sm">{entry.name}</p>
+                            <div className="flex items-center justify-between gap-4">
+                              <span className="text-zinc-600 dark:text-zinc-400">{t.dashboard.funderPublicationsLabel}</span>
+                              <span className="font-black text-[var(--episciences-cyan-02)] dark:text-[var(--episciences-cyan-00)]">
+                                {formatNum(entry.value)}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-4">
+                              <span className="text-zinc-500 dark:text-zinc-400">{t.dashboard.funderAwardsLabel}</span>
+                              <span className="font-bold text-zinc-700 dark:text-zinc-300">
+                                {formatNum(entry.awardsCount)}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      }}
                     />
                     <Bar dataKey="value" fill="var(--episciences-cyan-01)" radius={[0, 8, 8, 0]} barSize={24} />
                   </BarChart>

@@ -55,25 +55,27 @@ export type SDG = {
 
 export type Award = {
   name: string;
-  id: string;
-  code?: string;      // Official project code from OpenAIRE (e.g. ANR-20-CE91-0006, 2200873)
-  acronym?: string;   // Official project acronym, when OpenAIRE provides one
+  id?: string;
+  code?: string;      // Official project code from OpenAIRE or Episciences (e.g. ANR-20-CE91-0006, 2200873)
+  acronym?: string;   // Official project acronym, when OpenAIRE or Episciences provides one
   funder: string;
   // Join key into funders.json — either an OpenAlex funder id (short form,
   // e.g. F4320306076) or, for an award that only ever matched an OpenAIRE
-  // project (no OpenAlex grants[] counterpart), a synthetic `ror:{id}` key
-  // assigned via ROR affiliation matching on the raw funder name.
+  // project or Episciences funding (no OpenAlex grants[] counterpart), a
+  // synthetic `ror:{id}` key assigned via direct ROR resolution or ROR
+  // affiliation matching on the raw funder name.
   funder_id?: string;
-  source?: 'openalex' | 'openaire' | 'both';
+  source?: 'openalex' | 'openaire' | 'episciences' | 'both' | 'all';
 };
 
 // One entry per Award.funder_id (an OpenAlex funder id, or a synthetic
-// `ror:{id}` key for a funder only ever seen via OpenAIRE — see above),
-// written to public/data/funders.json by scripts/funder-enrichment.mjs.
+// `ror:{id}` key for a funder only ever seen via OpenAIRE or Episciences —
+// see above), written to public/data/funders.json by
+// scripts/funder-enrichment.mjs.
 // `name` is the canonical display name — always prefer it over
 // Award.funder for display, since mergeAwards() can leave the same
-// funder under two different labels (OpenAlex's vs OpenAIRE's) on
-// individual awards.
+// funder under different labels (OpenAlex's vs OpenAIRE's/Episciences')
+// on individual awards.
 export type FunderInfo = {
   name: string;
   ror: string | null;
