@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Tooltip } from 'react-tooltip';
+import AppTooltip from '@/components/AppTooltip';
 import { useTranslation } from '@/lib/i18n/LanguageContext';
 import { ExternalLink } from 'lucide-react';
 
@@ -91,7 +91,9 @@ export default function OverlayRepositorySpectrum({ repositories, total }: Overl
           return (
             <div
               key={repo.name}
-              className="h-4 sm:h-5 rounded-lg transition-all hover:brightness-125 shadow-xs cursor-pointer"
+              tabIndex={0}
+              aria-label={label}
+              className="h-4 sm:h-5 rounded-lg transition-all hover:brightness-125 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-focus)]"
               style={{
                 width: `${pct}%`,
                 minWidth: pct > 0 ? '12px' : 0,
@@ -165,18 +167,7 @@ export default function OverlayRepositorySpectrum({ repositories, total }: Overl
       </div>
     </div>
 
-    <Tooltip
-        id={TOOLTIP_ID}
-        style={{
-          backgroundColor: '#111827',
-          color: '#ffffff',
-          borderRadius: '8px',
-          padding: '8px 12px',
-          fontSize: '12px',
-          fontWeight: 'bold',
-          zIndex: 100,
-        }}
-      />
+    <AppTooltip id={TOOLTIP_ID} />
     </>
   );
 }

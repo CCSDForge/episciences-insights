@@ -7,6 +7,7 @@ import {
   CartesianGrid, AreaChart, Area
 } from 'recharts';
 import ChartContainer from '@/components/ChartContainer';
+import ChartTooltip, { CHART_GRID_STROKE, CHART_LINE_CURSOR } from '@/components/ChartTooltip';
 import ChartExportMenu from '@/components/ChartExportMenu';
 import { Download, MousePointerClick, Globe, Star, Zap, BarChart3, Filter } from 'lucide-react';
 import WorldMap from './WorldMap';
@@ -216,18 +217,24 @@ export default function UsageAnalytics() {
                     <stop offset="95%" stopColor="#0aa0be" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_GRID_STROKE} />
                 <XAxis 
                   dataKey="year" 
                   axisLine={false} 
                   tickLine={false} 
-                  tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b' }} 
+                  tick={{ fontSize: 12, fontWeight: 600, fill: 'currentColor' }}
+                  className="text-zinc-600 dark:text-zinc-400"
                 />
                 <YAxis hide />
                 <Tooltip
-                  formatter={(value: unknown, name: unknown) => [formatNum(Number(value || 0)), String(name)]}
-                  contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)' }}
-                  labelStyle={{ fontWeight: 'bold', marginBottom: '4px' }}
+                  cursor={CHART_LINE_CURSOR}
+                  wrapperStyle={{ pointerEvents: 'none', zIndex: 30 }}
+                  content={
+                    <ChartTooltip
+                      filterPayload={(items) => items.filter((item) => item.value != null)}
+                      valueFormatter={(val) => formatNum(Number(val) || 0)}
+                    />
+                  }
                 />
                 <Area type="monotone" dataKey="views" name={t.usage.views} stroke="#94a3b8" fill="transparent" strokeWidth={2} dot={{ r: 4, fill: '#94a3b8' }} connectNulls={false} />
                 <Area type="monotone" dataKey="downloads" name={t.usage.downloads} stroke="#0aa0be" fillOpacity={1} fill="url(#colorDownloads)" strokeWidth={3} dot={{ r: 6, fill: '#0aa0be' }} connectNulls={false} />

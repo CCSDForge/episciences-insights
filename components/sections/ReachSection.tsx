@@ -14,6 +14,7 @@ import {
 import { useTranslation } from '@/lib/i18n/LanguageContext';
 import { useDashboard } from '@/components/DashboardContext';
 import ChartContainer from '@/components/ChartContainer';
+import ChartTooltip, { CHART_BAR_CURSOR } from '@/components/ChartTooltip';
 import ChartExportMenu from '@/components/ChartExportMenu';
 import { BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
 import WorldMap from '@/components/WorldMap';
@@ -237,9 +238,14 @@ export default function ReachSection() {
                     tickLine={false}
                   />
                   <Tooltip
-                    contentStyle={{ borderRadius: '16px', border: '1px solid #e5e7eb', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)', padding: '16px', backgroundColor: '#ffffff' }}
-                    labelStyle={{ color: '#111827', fontWeight: '800', marginBottom: '8px', fontSize: '14px' }}
-                    itemStyle={{ color: '#0aa0be', fontWeight: '700' }}
+                    cursor={CHART_BAR_CURSOR}
+                    wrapperStyle={{ pointerEvents: 'none', zIndex: 30 }}
+                    content={
+                      <ChartTooltip
+                        nameFormatter={() => t.common.publications}
+                        valueFormatter={(val) => formatNum(Number(val) || 0)}
+                      />
+                    }
                   />
                   <Bar dataKey="value" fill="var(--episciences-cyan-01)" radius={[0, 8, 8, 0]} barSize={20} />
                 </BarChart>

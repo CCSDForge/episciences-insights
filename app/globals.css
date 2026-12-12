@@ -28,6 +28,16 @@
   --map-empty-fill: #f1f5f9;
   --map-empty-stroke: #cbd5e1;
   --map-empty-hover: #e2e8f0;
+
+  /* Tooltips & chart chrome (Thème Clair) */
+  --tooltip-bg: #ffffff;
+  --tooltip-fg: #18181b;
+  --tooltip-muted: #52525b;
+  --tooltip-border: #e4e4e7;
+  --tooltip-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.12), 0 8px 10px -6px rgb(0 0 0 / 0.08);
+  --chart-cursor-fill: rgba(10, 160, 190, 0.08);
+  --chart-cursor-stroke: rgba(10, 160, 190, 0.45);
+  --chart-grid-stroke: #e4e4e7;
   
   --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -64,6 +74,16 @@
   --map-empty-fill: #cbd5e1;
   --map-empty-stroke: #94a3b8;
   --map-empty-hover: #e2e8f0;
+
+  /* Tooltips & chart chrome (Thème Sombre) */
+  --tooltip-bg: #18181b;
+  --tooltip-fg: #fafafa;
+  --tooltip-muted: #a1a1aa;
+  --tooltip-border: #3f3f46;
+  --tooltip-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.35);
+  --chart-cursor-fill: rgba(87, 190, 195, 0.14);
+  --chart-cursor-stroke: rgba(87, 190, 195, 0.55);
+  --chart-grid-stroke: #27272a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -80,6 +100,15 @@
     --map-empty-fill: #cbd5e1;
     --map-empty-stroke: #94a3b8;
     --map-empty-hover: #e2e8f0;
+
+    --tooltip-bg: #18181b;
+    --tooltip-fg: #fafafa;
+    --tooltip-muted: #a1a1aa;
+    --tooltip-border: #3f3f46;
+    --tooltip-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.35);
+    --chart-cursor-fill: rgba(87, 190, 195, 0.14);
+    --chart-cursor-stroke: rgba(87, 190, 195, 0.55);
+    --chart-grid-stroke: #27272a;
   }
 }
 

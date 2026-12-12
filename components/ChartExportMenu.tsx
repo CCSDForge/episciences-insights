@@ -96,6 +96,11 @@ export default function ChartExportMenu({
   useEffect(() => {
     if (!isOpen) return;
 
+    const rafId = requestAnimationFrame(() => {
+      const firstItem = menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not([disabled])');
+      firstItem?.focus();
+    });
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -131,7 +136,10 @@ export default function ChartExportMenu({
     }
 
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      cancelAnimationFrame(rafId);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen]);
 
   const toggleMenu = () => {
@@ -302,7 +310,7 @@ export default function ChartExportMenu({
                   role="menuitem"
                   tabIndex={-1}
                   onClick={handleExportPng}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-zinc-700 hover:bg-[var(--episciences-cyan-00)]/15 hover:text-[var(--episciences-cyan-04)] dark:text-zinc-200 dark:hover:bg-[var(--episciences-cyan-00)]/20 dark:hover:text-[var(--episciences-cyan-00)] transition-colors cursor-pointer outline-none focus-visible:bg-[var(--episciences-cyan-00)]/15 focus-visible:text-[var(--episciences-cyan-04)]"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-zinc-700 hover:bg-[var(--episciences-cyan-00)]/15 hover:text-[var(--episciences-cyan-04)] dark:text-zinc-200 dark:hover:bg-[var(--episciences-cyan-00)]/20 dark:hover:text-[var(--episciences-cyan-00)] transition-colors cursor-pointer outline-none focus-visible:bg-[var(--episciences-cyan-00)]/15 focus-visible:text-[var(--episciences-cyan-04)] dark:focus-visible:bg-[var(--episciences-cyan-00)]/20 dark:focus-visible:text-[var(--episciences-cyan-00)]"
                 >
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 shrink-0">
                     <ImageIcon size={14} aria-hidden="true" />
@@ -315,7 +323,7 @@ export default function ChartExportMenu({
                   role="menuitem"
                   tabIndex={-1}
                   onClick={handleExportSvg}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-zinc-700 hover:bg-[var(--episciences-cyan-00)]/15 hover:text-[var(--episciences-cyan-04)] dark:text-zinc-200 dark:hover:bg-[var(--episciences-cyan-00)]/20 dark:hover:text-[var(--episciences-cyan-00)] transition-colors cursor-pointer outline-none focus-visible:bg-[var(--episciences-cyan-00)]/15 focus-visible:text-[var(--episciences-cyan-04)]"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-zinc-700 hover:bg-[var(--episciences-cyan-00)]/15 hover:text-[var(--episciences-cyan-04)] dark:text-zinc-200 dark:hover:bg-[var(--episciences-cyan-00)]/20 dark:hover:text-[var(--episciences-cyan-00)] transition-colors cursor-pointer outline-none focus-visible:bg-[var(--episciences-cyan-00)]/15 focus-visible:text-[var(--episciences-cyan-04)] dark:focus-visible:bg-[var(--episciences-cyan-00)]/20 dark:focus-visible:text-[var(--episciences-cyan-00)]"
                 >
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 shrink-0">
                     <Code size={14} aria-hidden="true" />
@@ -342,7 +350,7 @@ export default function ChartExportMenu({
                   role="menuitem"
                   tabIndex={-1}
                   onClick={handleExportCsv}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-zinc-700 hover:bg-[var(--episciences-cyan-00)]/15 hover:text-[var(--episciences-cyan-04)] dark:text-zinc-200 dark:hover:bg-[var(--episciences-cyan-00)]/20 dark:hover:text-[var(--episciences-cyan-00)] transition-colors cursor-pointer outline-none focus-visible:bg-[var(--episciences-cyan-00)]/15 focus-visible:text-[var(--episciences-cyan-04)]"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-zinc-700 hover:bg-[var(--episciences-cyan-00)]/15 hover:text-[var(--episciences-cyan-04)] dark:text-zinc-200 dark:hover:bg-[var(--episciences-cyan-00)]/20 dark:hover:text-[var(--episciences-cyan-00)] transition-colors cursor-pointer outline-none focus-visible:bg-[var(--episciences-cyan-00)]/15 focus-visible:text-[var(--episciences-cyan-04)] dark:focus-visible:bg-[var(--episciences-cyan-00)]/20 dark:focus-visible:text-[var(--episciences-cyan-00)]"
                 >
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 shrink-0">
                     <FileSpreadsheet size={14} aria-hidden="true" />
@@ -358,7 +366,7 @@ export default function ChartExportMenu({
                   role="menuitem"
                   tabIndex={-1}
                   onClick={handleExportJson}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-zinc-700 hover:bg-[var(--episciences-cyan-00)]/15 hover:text-[var(--episciences-cyan-04)] dark:text-zinc-200 dark:hover:bg-[var(--episciences-cyan-00)]/20 dark:hover:text-[var(--episciences-cyan-00)] transition-colors cursor-pointer outline-none focus-visible:bg-[var(--episciences-cyan-00)]/15 focus-visible:text-[var(--episciences-cyan-04)]"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-zinc-700 hover:bg-[var(--episciences-cyan-00)]/15 hover:text-[var(--episciences-cyan-04)] dark:text-zinc-200 dark:hover:bg-[var(--episciences-cyan-00)]/20 dark:hover:text-[var(--episciences-cyan-00)] transition-colors cursor-pointer outline-none focus-visible:bg-[var(--episciences-cyan-00)]/15 focus-visible:text-[var(--episciences-cyan-04)] dark:focus-visible:bg-[var(--episciences-cyan-00)]/20 dark:focus-visible:text-[var(--episciences-cyan-00)]"
                 >
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400 shrink-0">
                     <FileJson size={14} aria-hidden="true" />

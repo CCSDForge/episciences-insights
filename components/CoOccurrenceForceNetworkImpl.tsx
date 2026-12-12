@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { Publication } from '@/lib/types';
 import { Info } from 'lucide-react';
-import { Tooltip } from 'react-tooltip';
+import AppTooltip from '@/components/AppTooltip';
 import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide, SimulationNodeDatum, SimulationLinkDatum } from 'd3-force';
 import Graph from 'graphology';
 import louvain from 'graphology-communities-louvain';
@@ -291,9 +291,9 @@ export default function CoOccurrenceForceNetwork({
             );
           })}
         </svg>
-        <Tooltip
+        <AppTooltip
           id={tooltipId}
-          style={{ backgroundColor: '#0f172a', color: '#fff', borderRadius: '12px', padding: '10px 16px', fontSize: '12px', fontWeight: '600', zIndex: 100, maxWidth: '320px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }}
+          style={{ borderRadius: '12px', padding: '10px 16px' }}
         />
       </div>
 

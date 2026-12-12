@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { sankey, sankeyLinkHorizontal } from 'd3-sankey';
-import { Tooltip } from 'react-tooltip';
+import AppTooltip from '@/components/AppTooltip';
 import { Waypoints } from 'lucide-react';
 import { Publication, FundersFile } from '@/lib/types';
 import { getCountryName } from '@/lib/countryNames';
@@ -398,7 +398,7 @@ export default function FunderSankey({ data, funders }: FunderSankeyProps) {
           .replace('{total}', String(totalFunders))}
       </p>
 
-      <Tooltip id={TOOLTIP_ID} style={{ backgroundColor: '#111827', color: '#fff', borderRadius: '8px', padding: '8px 12px', fontSize: '12px', fontWeight: 'bold', zIndex: 100, maxWidth: '320px' }} />
+      <AppTooltip id={TOOLTIP_ID} />
     </div>
   );
 }

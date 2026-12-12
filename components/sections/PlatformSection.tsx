@@ -15,6 +15,11 @@ import {
 import { useTranslation } from '@/lib/i18n/LanguageContext';
 import { useDashboard } from '@/components/DashboardContext';
 import ChartContainer from '@/components/ChartContainer';
+import ChartTooltip, {
+  CHART_BAR_CURSOR,
+  CHART_GRID_STROKE,
+  CHART_LINE_CURSOR,
+} from '@/components/ChartTooltip';
 import ChartExportMenu from '@/components/ChartExportMenu';
 import SdgRadar from '@/components/SdgRadar';
 import FunderCofundingNetwork from '@/components/FunderCofundingNetwork';
@@ -200,12 +205,18 @@ export default function PlatformSection() {
             <div ref={yearlyPubsRef} className="h-64 w-full">
               <ChartContainer>
                 <BarChart data={yearlyPubsData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888820" />
-                  <XAxis dataKey="year" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
-                  <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_GRID_STROKE} />
+                  <XAxis dataKey="year" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'currentColor' }} className="text-zinc-600 dark:text-zinc-400" />
+                  <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'currentColor' }} className="text-zinc-600 dark:text-zinc-400" />
                   <Tooltip
-                    contentStyle={{ borderRadius: '1rem', border: '1px solid #e4e4e7', fontSize: '12px' }}
-                    formatter={(val: unknown) => [formatNum(Number(val) || 0), t.platformSection.articles]}
+                    cursor={CHART_BAR_CURSOR}
+                    wrapperStyle={{ pointerEvents: 'none', zIndex: 30 }}
+                    content={
+                      <ChartTooltip
+                        nameFormatter={() => t.platformSection.articles}
+                        valueFormatter={(val) => formatNum(Number(val) || 0)}
+                      />
+                    }
                   />
                   <Bar dataKey="count" fill="#0aa0be" radius={[8, 8, 0, 0]} />
                 </BarChart>
@@ -334,19 +345,25 @@ export default function PlatformSection() {
                       <stop offset="95%" stopColor="#20208c" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888820" />
-                  <XAxis dataKey="year" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
-                  <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_GRID_STROKE} />
+                  <XAxis dataKey="year" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'currentColor' }} className="text-zinc-600 dark:text-zinc-400" />
+                  <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'currentColor' }} className="text-zinc-600 dark:text-zinc-400" />
                   <Tooltip
-                    contentStyle={{ borderRadius: '1rem', border: '1px solid #e4e4e7', fontSize: '12px' }}
-                    formatter={(val: unknown, _name: unknown, item: { payload?: { newJournals?: number } }) => {
-                      const count = Number(val) || 0;
-                      const added = item.payload?.newJournals ? ` ${t.platformSection.addedJournals.replace('{count}', String(item.payload.newJournals))}` : '';
-                      return [
-                        `${t.platformSection.journalsInCatalog.replace('{count}', String(count))}${added}`,
-                        t.platformSection.cumulativeTotal,
-                      ];
-                    }}
+                    cursor={CHART_LINE_CURSOR}
+                    wrapperStyle={{ pointerEvents: 'none', zIndex: 30 }}
+                    content={
+                      <ChartTooltip
+                        nameFormatter={() => t.platformSection.cumulativeTotal}
+                        valueFormatter={(val, _name, item) => {
+                          const count = Number(val) || 0;
+                          const newJournals = (item.payload as { newJournals?: number } | undefined)?.newJournals;
+                          const added = newJournals
+                            ? ` ${t.platformSection.addedJournals.replace('{count}', String(newJournals))}`
+                            : '';
+                          return `${t.platformSection.journalsInCatalog.replace('{count}', String(count))}${added}`;
+                        }}
+                      />
+                    }
                   />
                   <Area
                     type="monotone"
@@ -385,19 +402,26 @@ export default function PlatformSection() {
                   layout="vertical"
                   margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#88888820" />
-                  <XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={CHART_GRID_STROKE} />
+                  <XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'currentColor' }} className="text-zinc-600 dark:text-zinc-400" />
                   <YAxis
                     type="category"
                     dataKey="name"
                     tickLine={false}
                     axisLine={false}
                     width={130}
-                    tick={{ fontSize: 10 }}
+                    tick={{ fontSize: 10, fill: 'currentColor' }}
+                    className="text-zinc-700 dark:text-zinc-300"
                   />
                   <Tooltip
-                    contentStyle={{ borderRadius: '1rem', border: '1px solid #e4e4e7', fontSize: '12px' }}
-                    formatter={(val: unknown) => [formatNum(Number(val) || 0), t.platformSection.publications]}
+                    cursor={CHART_BAR_CURSOR}
+                    wrapperStyle={{ pointerEvents: 'none', zIndex: 30 }}
+                    content={
+                      <ChartTooltip
+                        nameFormatter={() => t.platformSection.publications}
+                        valueFormatter={(val) => formatNum(Number(val) || 0)}
+                      />
+                    }
                   />
                   <Bar dataKey="count" fill="#57bec3" radius={[0, 8, 8, 0]} />
                 </BarChart>

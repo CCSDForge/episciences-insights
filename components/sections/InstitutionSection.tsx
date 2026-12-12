@@ -13,6 +13,7 @@ import {
 import { useTranslation } from '@/lib/i18n/LanguageContext';
 import { useDashboard } from '@/components/DashboardContext';
 import ChartContainer from '@/components/ChartContainer';
+import ChartTooltip, { CHART_BAR_CURSOR, CHART_GRID_STROKE } from '@/components/ChartTooltip';
 import ChartExportMenu from '@/components/ChartExportMenu';
 import CountryCollaborationNetwork from '@/components/CountryCollaborationNetwork';
 import TopicTreeMap from '@/components/TopicTreeMap';
@@ -449,21 +450,27 @@ export default function InstitutionSection() {
                     layout="vertical"
                     margin={{ top: 5, right: 30, left: 10, bottom: 5 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#88888820" />
-                    <XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={CHART_GRID_STROKE} />
+                    <XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'currentColor' }} className="text-zinc-600 dark:text-zinc-400" />
                     <YAxis
                       type="category"
                       dataKey="name"
                       tickLine={false}
                       axisLine={false}
                       width={260}
-                      tick={{ fontSize: 11 }}
+                      tick={{ fontSize: 11, fill: 'currentColor' }}
+                      className="text-zinc-700 dark:text-zinc-300"
                       tickFormatter={(val: string) => (val.length > 36 ? `${val.slice(0, 34)}…` : val)}
                     />
                     <Tooltip
-                      contentStyle={{ borderRadius: '1rem', border: '1px solid #e4e4e7', fontSize: '12px' }}
-                      formatter={(val: unknown) => [formatNum(Number(val) || 0), t.institutionSection.publications]}
-                      labelFormatter={(label: unknown) => String(label ?? '')}
+                      cursor={CHART_BAR_CURSOR}
+                      wrapperStyle={{ pointerEvents: 'none', zIndex: 30 }}
+                      content={
+                        <ChartTooltip
+                          nameFormatter={() => t.institutionSection.publications}
+                          valueFormatter={(val) => formatNum(Number(val) || 0)}
+                        />
+                      }
                     />
                     <Bar dataKey="count" fill="#0aa0be" maxBarSize={22} radius={[0, 8, 8, 0]} />
                   </BarChart>

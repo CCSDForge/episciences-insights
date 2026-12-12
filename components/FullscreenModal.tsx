@@ -41,20 +41,20 @@ export default function FullscreenModal({
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={onClose}
-      className="m-0 h-dvh w-screen max-h-none max-w-none bg-zinc-950/90 backdrop-blur-md text-white p-0 border-0 open:flex open:flex-col backdrop:bg-zinc-950/75"
+      className="m-0 h-dvh w-screen max-h-none max-w-none bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md text-zinc-900 dark:text-white p-0 border-0 open:flex open:flex-col backdrop:bg-zinc-950/60 dark:backdrop:bg-zinc-950/80"
     >
       {/* Top Bar */}
-      <header className="flex shrink-0 items-center justify-between border-b border-zinc-800 bg-zinc-900/90 px-6 py-4">
+      <header className="flex shrink-0 items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/95 dark:bg-zinc-900/95 px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600/20 text-blue-400" aria-hidden="true">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--episciences-cyan-00)]/15 text-[var(--episciences-cyan-03)] dark:text-[var(--episciences-cyan-00)]" aria-hidden="true">
             <Maximize2 size={18} />
           </div>
           <div>
-            <h2 id={titleId} className="text-lg font-black tracking-tight text-white font-heading">
+            <h1 id={titleId} className="text-lg font-black tracking-tight text-zinc-900 dark:text-white font-heading">
               {title}
-            </h2>
+            </h1>
             {subtitle && (
-              <p className="text-xs font-medium text-zinc-400">
+              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                 {subtitle}
               </p>
             )}
@@ -62,7 +62,7 @@ export default function FullscreenModal({
         </div>
 
         <div className="flex items-center gap-3">
-          <kbd className="hidden sm:inline-block rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs font-mono font-bold text-zinc-300">
+          <kbd className="hidden sm:inline-block rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 px-2 py-1 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
             {t.common.escToClose}
           </kbd>
           <button
@@ -70,7 +70,7 @@ export default function FullscreenModal({
             autoFocus
             onClick={onClose}
             aria-label={t.common.exitFullscreen}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white transition-colors cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-300 dark:hover:bg-zinc-700 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-focus)]"
           >
             <X size={20} aria-hidden="true" />
           </button>

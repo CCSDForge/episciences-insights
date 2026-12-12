@@ -5,6 +5,7 @@ import {
   Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Tooltip 
 } from 'recharts';
 import ChartContainer from '@/components/ChartContainer';
+import ChartTooltip from '@/components/ChartTooltip';
 import { SDG } from '@/lib/types';
 import { useTranslation } from '@/lib/i18n/LanguageContext';
 import { Locale } from '@/lib/i18n/translations';
@@ -219,19 +220,17 @@ export default function SdgRadar({ data }: SdgRadarProps) {
               }}
             />
             <PolarRadiusAxis angle={30} domain={[0, 1]} tick={false} axisLine={false} />
-            <Tooltip 
-              formatter={(value: unknown) => [Number(value || 0).toFixed(2), t.radar.impactScore]}
-              labelFormatter={(label, payload) => payload?.[0]?.payload?.full || label}
-              contentStyle={{ 
-                borderRadius: '16px', 
-                border: 'none', 
-                boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.2)',
-                backgroundColor: '#09090b',
-                color: '#fff',
-                fontSize: '12px',
-                padding: '12px'
-              }}
-              itemStyle={{ color: '#2dd4bf', fontWeight: 'bold' }}
+            <Tooltip
+              wrapperStyle={{ pointerEvents: 'none', zIndex: 30 }}
+              content={
+                <ChartTooltip
+                  titleFormatter={(label, payload) =>
+                    String((payload[0]?.payload as { full?: string } | undefined)?.full ?? label ?? '')
+                  }
+                  nameFormatter={() => t.radar.impactScore}
+                  valueFormatter={(value) => Number(value || 0).toFixed(2)}
+                />
+              }
             />
             <Radar 
               name={t.radar.sdgImpact} 

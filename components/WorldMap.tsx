@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import { ComposableMap, Geographies, Geography } from 'react-simple-maps';
 import { scaleLog } from 'd3-scale';
-import { Tooltip } from 'react-tooltip';
+import AppTooltip from '@/components/AppTooltip';
 import { ISO_NUMERIC_TO_ALPHA2 } from '@/lib/isoNumericToAlpha2';
 import { useTranslation } from '@/lib/i18n/LanguageContext';
 import { WORLD_GEO_URL } from '@/lib/geo';
@@ -127,18 +127,7 @@ export default function WorldMap({
         </Geographies>
       </ComposableMap>
       
-      <Tooltip 
-        id={tooltipId} 
-        style={{ 
-          backgroundColor: "#111827", 
-          color: "#fff", 
-          borderRadius: "8px",
-          padding: "8px 12px",
-          fontSize: "12px",
-          fontWeight: "bold",
-          zIndex: 100
-        }}
-      />
+      <AppTooltip id={tooltipId} />
 
       <div className="absolute bottom-4 right-4 flex flex-col items-end gap-1">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">

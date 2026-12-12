@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, use, useState } from 'react';
-import { Tooltip } from 'react-tooltip';
+import AppTooltip from '@/components/AppTooltip';
 
 export interface NetworkNode {
   id: string;
@@ -250,18 +250,11 @@ interface GraphTooltipProps {
 
 function GraphTooltip({ id, style }: GraphTooltipProps) {
   return (
-    <Tooltip
+    <AppTooltip
       id={id}
       style={{
-        backgroundColor: '#0f172a',
-        color: '#fff',
         borderRadius: '12px',
         padding: '10px 16px',
-        fontSize: '12px',
-        fontWeight: '600',
-        zIndex: 100,
-        maxWidth: '320px',
-        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
         ...style,
       }}
     />

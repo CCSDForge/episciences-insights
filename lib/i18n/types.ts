@@ -161,6 +161,7 @@ export interface Translations {
     affShort: string;
     showMoreInstitutions: string;
     noInstitutionFound: string;
+    resultsCount: string;
   };
   journalSection: {
     allJournals: string;
@@ -502,6 +503,14 @@ export interface Translations {
     noDataDesc: string;
     topShown: string;
     other: string;
+    publicationSingular: string;
+    publicationPlural: string;
+    moreFunders: string;
+    yearTotal: string;
+    focusedFunder: string;
+    legendHint: string;
+    clearFocus: string;
+    topLimitAria: string;
   };
   flowMap: {
     countryTitle: string;

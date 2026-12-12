@@ -8,6 +8,7 @@ import {
   BarChart, Bar, Cell, XAxis, YAxis, Tooltip, Treemap,
 } from 'recharts';
 import ChartContainer from '@/components/ChartContainer';
+import { CHART_BAR_CURSOR } from '@/components/ChartTooltip';
 import ChartExportMenu from '@/components/ChartExportMenu';
 import { Building2, LayoutGrid, BarChart2, Globe, ExternalLink, ChevronDown } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/LanguageContext';
@@ -469,19 +470,29 @@ export default function CountryInstitutionsExplorer({
                 }}
               >
                 <Tooltip
+                  wrapperStyle={{ pointerEvents: 'none', zIndex: 30 }}
                   content={({ active, payload }) => {
                     if (!active || !payload || !payload.length) return null;
                     const item = payload[0].payload;
                     return (
-                      <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 shadow-2xl text-white font-sans space-y-1 z-50">
-                        <p className="text-xs font-black text-blue-400 uppercase tracking-widest">{activeCountryName}</p>
-                        <p className="text-sm font-bold text-white max-w-sm">{item.name}</p>
-                        <div className="pt-2 border-t border-zinc-800 flex items-center justify-between gap-4 text-xs">
-                          <span className="font-black text-teal-400">{formatNum(item.count)} publications</span>
-                          <span className="font-bold text-zinc-400">{item.percentage}% of country</span>
+                      <div
+                        className="pointer-events-none rounded-2xl border border-[var(--tooltip-border)] bg-[var(--tooltip-bg)] text-[var(--tooltip-fg)] p-4 font-sans space-y-1 max-w-xs"
+                        style={{ boxShadow: 'var(--tooltip-shadow)' }}
+                      >
+                        <p className="text-xs font-black text-[var(--episciences-cyan-03)] dark:text-[var(--episciences-cyan-00)] uppercase tracking-widest">
+                          {activeCountryName}
+                        </p>
+                        <p className="text-sm font-bold text-[var(--tooltip-fg)]">{item.name}</p>
+                        <div className="pt-2 border-t border-[var(--tooltip-border)] flex items-center justify-between gap-4 text-xs">
+                          <span className="font-black tabular-nums text-[var(--episciences-cyan-03)] dark:text-[var(--episciences-cyan-00)]">
+                            {formatNum(item.count)} {t.common.publications.toLowerCase()}
+                          </span>
+                          <span className="font-bold tabular-nums text-[var(--tooltip-muted)]">
+                            {item.percentage}%
+                          </span>
                         </div>
                         {item.ror && (
-                          <p className="text-[10px] font-mono text-zinc-400 pt-1">ROR: {item.ror}</p>
+                          <p className="text-[10px] font-mono text-[var(--tooltip-muted)] pt-1">ROR: {item.ror}</p>
                         )}
                       </div>
                     );
@@ -510,21 +521,31 @@ export default function CountryInstitutionsExplorer({
                     tickLine={false}
                   />
                   <Tooltip
+                    wrapperStyle={{ pointerEvents: 'none', zIndex: 30 }}
                     content={({ active, payload }) => {
                       if (!active || !payload || !payload.length) return null;
                       const item = payload[0].payload;
                       return (
-                        <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 shadow-2xl text-white font-sans space-y-1 z-50">
-                          <p className="text-xs font-black text-blue-400 uppercase tracking-widest">{activeCountryName}</p>
-                          <p className="text-sm font-bold text-white max-w-sm">{item.name}</p>
-                          <div className="pt-2 border-t border-zinc-800 flex items-center justify-between gap-4 text-xs">
-                            <span className="font-black text-teal-400">{formatNum(item.count)} publications</span>
-                            <span className="font-bold text-zinc-400">{item.percentage}% of country</span>
+                        <div
+                          className="pointer-events-none rounded-2xl border border-[var(--tooltip-border)] bg-[var(--tooltip-bg)] text-[var(--tooltip-fg)] p-4 font-sans space-y-1 max-w-xs"
+                          style={{ boxShadow: 'var(--tooltip-shadow)' }}
+                        >
+                          <p className="text-xs font-black text-[var(--episciences-cyan-03)] dark:text-[var(--episciences-cyan-00)] uppercase tracking-widest">
+                            {activeCountryName}
+                          </p>
+                          <p className="text-sm font-bold text-[var(--tooltip-fg)]">{item.name}</p>
+                          <div className="pt-2 border-t border-[var(--tooltip-border)] flex items-center justify-between gap-4 text-xs">
+                            <span className="font-black tabular-nums text-[var(--episciences-cyan-03)] dark:text-[var(--episciences-cyan-00)]">
+                              {formatNum(item.count)} {t.common.publications.toLowerCase()}
+                            </span>
+                            <span className="font-bold tabular-nums text-[var(--tooltip-muted)]">
+                              {item.percentage}%
+                            </span>
                           </div>
                         </div>
                       );
                     }}
-                    cursor={{ fill: 'rgba(37, 99, 235, 0.05)' }}
+                    cursor={CHART_BAR_CURSOR}
                   />
                   <Bar dataKey="count" radius={[0, 8, 8, 0]} barSize={20}>
                     {institutions.slice(0, limit).map((inst, idx) => (

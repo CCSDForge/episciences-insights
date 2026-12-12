@@ -160,7 +160,8 @@ const dict: Translations = {
           "pubsShort": "pubs",
           "affShort": "aff.",
           "showMoreInstitutions": "Afficher 100 institutions de plus ({count} restantes)",
-          "noInstitutionFound": "Aucune institution trouvée"
+          "noInstitutionFound": "Aucune institution trouvée",
+          "resultsCount": "{count} résultats"
       },
       "journalSection": {
           "allJournals": "Toutes les revues",
@@ -501,7 +502,15 @@ const dict: Translations = {
           "noDataTitle": "Aucun historique de financement disponible",
           "noDataDesc": "Aucune publication dans cette sélection ne comporte d'information sur les financeurs.",
           "topShown": "{shown} premiers financeurs sur {total} affichés",
-          "other": "Autres"
+          "other": "Autres",
+          "publicationSingular": "publication",
+          "publicationPlural": "publications",
+          "moreFunders": "+{count} autres financeurs",
+          "yearTotal": "Total annuel",
+          "focusedFunder": "Financeur ciblé",
+          "legendHint": "Survolez ou cliquez sur un financeur pour l'isoler sur le graphique",
+          "clearFocus": "Tout afficher",
+          "topLimitAria": "Nombre de financeurs affichés"
       },
       "flowMap": {
           "countryTitle": "Carte des flux par pays",

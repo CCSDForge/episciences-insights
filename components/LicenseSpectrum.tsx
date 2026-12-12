@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Tooltip } from 'react-tooltip';
+import AppTooltip from '@/components/AppTooltip';
 import { COLOR_RAMPS } from '@/lib/colorRamps';
 import { useTranslation } from '@/lib/i18n/LanguageContext';
 
@@ -29,13 +29,16 @@ export default function LicenseSpectrum({ licenses, total }: LicenseSpectrumProp
       <div className="flex w-full h-10 rounded-2xl overflow-hidden ring-1 ring-zinc-100 dark:ring-zinc-800" role="img" aria-label={t.dashboard.licensingTitle}>
         {licenses.map((license, i) => {
           const pct = (license.count / total) * 100;
+          const label = `${license.name} - ${formatNum(license.count)} (${pct.toFixed(1)}%)`;
           return (
             <div
               key={license.name}
-              className="h-full border-r-2 border-white last:border-r-0 dark:border-zinc-900"
+              tabIndex={0}
+              aria-label={label}
+              className="h-full border-r-2 border-white last:border-r-0 dark:border-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary-focus)]"
               style={{ width: `${pct}%`, backgroundColor: colorForRank(i) }}
               data-tooltip-id={TOOLTIP_ID}
-              data-tooltip-content={`${license.name} - ${formatNum(license.count)} (${pct.toFixed(1)}%)`}
+              data-tooltip-content={label}
             />
           );
         })}
@@ -51,7 +54,7 @@ export default function LicenseSpectrum({ licenses, total }: LicenseSpectrumProp
         ))}
       </div>
 
-      <Tooltip id={TOOLTIP_ID} style={{ backgroundColor: '#111827', color: '#fff', borderRadius: '8px', padding: '8px 12px', fontSize: '12px', fontWeight: 'bold', zIndex: 100, maxWidth: '320px' }} />
+      <AppTooltip id={TOOLTIP_ID} />
     </div>
   );
 }

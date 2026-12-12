@@ -134,24 +134,30 @@ export default function TopicTreeMap({ data }: TopicTreeMapProps) {
           isAnimationActive={false}
           content={CustomizedContent}
         >
-          <Tooltip 
-            formatter={(value: unknown, name: unknown, props: { payload?: { domain?: string } }) => {
-              const domain = props.payload?.domain || t.treemap.unknownDomain;
-              return [
-                <div key="tt" className="space-y-1 font-sans">
-                  <p className="text-[10px] font-bold text-zinc-400 tracking-wider uppercase">{domain}</p>
-                  <p className="text-sm font-bold text-white">{String(name || '')}</p>
-                  <p className="text-teal-400 font-black">{String(value || 0)} {t.common.publications}</p>
-                </div>,
-                null
-              ] as [React.ReactNode, null];
-            }}
-            contentStyle={{ 
-              borderRadius: '20px', 
-              border: 'none', 
-              boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.5)',
-              backgroundColor: '#09090b',
-              padding: '16px'
+          <Tooltip
+            wrapperStyle={{ pointerEvents: 'none', zIndex: 30 }}
+            content={({ active, payload }) => {
+              if (!active || !payload || !payload.length) return null;
+              const entry = payload[0];
+              const itemPayload = entry.payload as { domain?: string } | undefined;
+              const domain = itemPayload?.domain || t.treemap.unknownDomain;
+              const count = Number(entry.value) || 0;
+              return (
+                <div
+                  className="pointer-events-none rounded-2xl border border-[var(--tooltip-border)] bg-[var(--tooltip-bg)] text-[var(--tooltip-fg)] px-3.5 py-3 text-xs max-w-xs space-y-1 font-sans"
+                  style={{ boxShadow: 'var(--tooltip-shadow)' }}
+                >
+                  <p className="text-[10px] font-bold text-[var(--tooltip-muted)] tracking-wider uppercase">
+                    {domain}
+                  </p>
+                  <p className="text-sm font-bold text-[var(--tooltip-fg)]">
+                    {String(entry.name || '')}
+                  </p>
+                  <p className="font-black tabular-nums text-[var(--episciences-cyan-03)] dark:text-[var(--episciences-cyan-00)]">
+                    {count.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')} {t.common.publications}
+                  </p>
+                </div>
+              );
             }}
           />
         </Treemap>

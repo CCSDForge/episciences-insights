@@ -57,10 +57,12 @@ function InstitutionCombobox() {
   const INITIAL_LIMIT = 100;
   const STEP = 100;
   const [displayLimit, setDisplayLimit] = useState(INITIAL_LIMIT);
+  const [activeIndex, setActiveIndex] = useState<number>(-1);
   const listboxId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const formatNum = (n: number) => new Intl.NumberFormat(t.localeTag).format(n);
 
   const selectedInst = useMemo(() => {
@@ -83,17 +85,29 @@ function InstitutionCombobox() {
   const hasMore = visibleInstitutions.length < allMatchingInstitutions.length;
   const remainingCount = allMatchingInstitutions.length - visibleInstitutions.length;
 
+  const optionValues = useMemo(
+    () => ['all', ...visibleInstitutions.map((inst) => inst.id)],
+    [visibleInstitutions]
+  );
+
+  useEffect(() => {
+    if (!isOpen || activeIndex < 0) return;
+    optionRefs.current[activeIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [isOpen, activeIndex]);
+
   useEffect(() => {
     if (!isOpen) return;
     function handleClickOutside(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
+        setActiveIndex(-1);
       }
     }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
         setIsOpen(false);
+        setActiveIndex(-1);
         buttonRef.current?.focus();
       }
     }
@@ -108,7 +122,8 @@ function InstitutionCombobox() {
   const handleOpen = () => {
     setIsOpen(true);
     setDisplayLimit(INITIAL_LIMIT);
-    setTimeout(() => inputRef.current?.focus(), 50);
+    setActiveIndex(-1);
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const handleSelect = (id: string) => {
@@ -116,6 +131,8 @@ function InstitutionCombobox() {
     setIsOpen(false);
     setSearchTerm('');
     setDisplayLimit(INITIAL_LIMIT);
+    setActiveIndex(-1);
+    requestAnimationFrame(() => buttonRef.current?.focus());
   };
 
   const allLabel = t.filters.allInstitutions;
@@ -154,14 +171,43 @@ function InstitutionCombobox() {
                 ref={inputRef}
                 id="filter-institution-search-input"
                 type="text"
+                role="combobox"
+                aria-expanded={isOpen}
+                aria-controls={listboxId}
+                aria-autocomplete="list"
+                aria-activedescendant={
+                  activeIndex >= 0 && activeIndex < optionValues.length
+                    ? `${listboxId}-opt-${activeIndex}`
+                    : undefined
+                }
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
                   setDisplayLimit(INITIAL_LIMIT);
+                  setActiveIndex(-1);
+                }}
+                onKeyDown={(e) => {
+                  if (optionValues.length === 0) return;
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    setActiveIndex((prev) => (prev < optionValues.length - 1 ? prev + 1 : 0));
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    setActiveIndex((prev) => (prev > 0 ? prev - 1 : optionValues.length - 1));
+                  } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    setActiveIndex(0);
+                  } else if (e.key === 'End') {
+                    e.preventDefault();
+                    setActiveIndex(optionValues.length - 1);
+                  } else if (e.key === 'Enter' && activeIndex >= 0 && optionValues[activeIndex] !== undefined) {
+                    e.preventDefault();
+                    handleSelect(optionValues[activeIndex]);
+                  }
                 }}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-8 pr-8 py-1.5 text-xs font-medium text-zinc-900 outline-none focus:border-[var(--primary-focus)] focus:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:bg-zinc-800"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-8 pr-8 py-1.5 text-xs font-medium text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-[var(--primary-focus)] focus:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:bg-zinc-800"
               />
               {searchTerm && (
                 <button
@@ -180,36 +226,48 @@ function InstitutionCombobox() {
 
             {/* Live result count for screen readers */}
             <div className="sr-only" role="status" aria-live="polite">
-              {searchTerm.trim() ? `${allMatchingInstitutions.length}` : ''}
+              {searchTerm.trim()
+                ? t.filters.resultsCount.replace('{count}', String(allMatchingInstitutions.length))
+                : ''}
             </div>
 
             {/* List */}
             <div id={listboxId} role="listbox" aria-label={labelText} className="max-h-80 overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800">
               <button
+                ref={(el) => { optionRefs.current[0] = el; }}
+                id={`${listboxId}-opt-0`}
                 type="button"
+                role="option"
+                aria-selected={institutionFilter === 'all'}
                 onClick={() => handleSelect('all')}
                 className={`w-full flex items-center justify-between px-3 py-2 text-xs rounded-lg text-left transition-colors cursor-pointer ${
                   institutionFilter === 'all'
                     ? 'bg-[var(--primary-focus)]/10 text-[var(--primary-text)] font-black'
                     : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
-                }`}
+                } ${activeIndex === 0 ? 'ring-2 ring-[var(--primary-focus)] ring-inset' : ''}`}
               >
                 <span>{allLabel}</span>
                 {institutionFilter === 'all' && <Check size={14} aria-hidden="true" />}
               </button>
 
-              {visibleInstitutions.map((inst) => {
+              {visibleInstitutions.map((inst, idx) => {
                 const isSelected = institutionFilter === inst.id;
+                const optionIdx = idx + 1;
+                const isHighlighted = activeIndex === optionIdx;
                 return (
                   <button
                     key={inst.id}
+                    ref={(el) => { optionRefs.current[optionIdx] = el; }}
+                    id={`${listboxId}-opt-${optionIdx}`}
                     type="button"
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() => handleSelect(inst.id)}
                     className={`w-full flex items-center justify-between gap-3 px-3 py-2 text-xs rounded-lg text-left transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-[var(--primary-focus)]/10 text-[var(--primary-text)] font-black'
                         : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
-                    }`}
+                    } ${isHighlighted ? 'ring-2 ring-[var(--primary-focus)] ring-inset' : ''}`}
                   >
                     <div className="flex-1 min-w-0">
                       <div className="truncate font-semibold text-zinc-900 dark:text-zinc-100">

@@ -12,6 +12,7 @@ import {
 import { useTranslation } from '@/lib/i18n/LanguageContext';
 import { useDashboard } from '@/components/DashboardContext';
 import ChartContainer from '@/components/ChartContainer';
+import { CHART_GRID_STROKE, CHART_LINE_CURSOR } from '@/components/ChartTooltip';
 import ChartExportMenu from '@/components/ChartExportMenu';
 import WorldMap from '@/components/WorldMap';
 import CountryInstitutionsExplorer from '@/components/CountryInstitutionsExplorer';
@@ -269,16 +270,19 @@ export default function JournalSection() {
                       <stop offset="95%" stopColor="#57bec3" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#88888820" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_GRID_STROKE} />
                   <XAxis
                     dataKey="year"
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fontSize: 11 }}
+                    tick={{ fontSize: 11, fill: 'currentColor' }}
+                    className="text-zinc-600 dark:text-zinc-400"
                     tickFormatter={(val: string) => (val === currentYearStr ? `${val}*` : val)}
                   />
-                  <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+                  <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'currentColor' }} className="text-zinc-600 dark:text-zinc-400" />
                   <Tooltip
+                    cursor={CHART_LINE_CURSOR}
+                    wrapperStyle={{ pointerEvents: 'none', zIndex: 30 }}
                     content={({ active, payload, label }) => {
                       if (!active || !payload || !payload.length) return null;
                       const yr = String(label ?? '');
@@ -293,8 +297,11 @@ export default function JournalSection() {
                       });
 
                       return (
-                        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 p-3 shadow-lg text-xs space-y-1.5">
-                          <p className="font-bold text-zinc-900 dark:text-zinc-100">
+                        <div
+                          className="pointer-events-none rounded-2xl border border-[var(--tooltip-border)] bg-[var(--tooltip-bg)] text-[var(--tooltip-fg)] p-3 text-xs space-y-1.5"
+                          style={{ boxShadow: 'var(--tooltip-shadow)' }}
+                        >
+                          <p className="font-bold text-[var(--tooltip-fg)]">
                             {isCurrent
                               ? `${yr} (${t.journalSection.yearEndEstimateParenthesis})`
                               : yr}
@@ -307,11 +314,11 @@ export default function JournalSection() {
                               : t.journalSection.abstractViews;
                             return (
                               <div key={String(item.dataKey)} className="flex items-center justify-between gap-4">
-                                <span className="flex items-center gap-1.5 font-medium text-zinc-600 dark:text-zinc-300">
-                                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                                <span className="flex items-center gap-1.5 font-medium text-[var(--tooltip-muted)]">
+                                  <span className="w-2 h-2 rounded-full shrink-0 ring-1 ring-black/15 dark:ring-white/20" style={{ backgroundColor: color }} aria-hidden="true" />
                                   {title}
                                 </span>
-                                <span className="font-bold text-zinc-900 dark:text-zinc-100">
+                                <span className="font-bold tabular-nums text-[var(--tooltip-fg)]">
                                   {formatNum(Number(item.value) || 0)}
                                 </span>
                               </div>

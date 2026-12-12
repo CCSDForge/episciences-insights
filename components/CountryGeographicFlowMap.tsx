@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { ComposableMap, Geographies, Geography, Line, Marker, useGeographies } from 'react-simple-maps';
 import { geoCentroid } from 'd3-geo';
 import type { Geometry } from 'geojson';
-import { Tooltip } from 'react-tooltip';
+import AppTooltip from '@/components/AppTooltip';
 import { Route } from 'lucide-react';
 import { Publication } from '@/lib/types';
 import { COLOR_RAMPS, rampStep } from '@/lib/colorRamps';
@@ -241,7 +241,7 @@ export default function CountryGeographicFlowMap({ data }: CountryGeographicFlow
         </div>
       </div>
 
-      <Tooltip id={TOOLTIP_ID} style={{ backgroundColor: '#111827', color: '#fff', borderRadius: '8px', padding: '8px 12px', fontSize: '12px', fontWeight: 'bold', zIndex: 100, maxWidth: '320px' }} />
+      <AppTooltip id={TOOLTIP_ID} />
     </div>
   );
 }

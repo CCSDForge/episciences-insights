@@ -160,7 +160,8 @@ const dict: Translations = {
           "pubsShort": "pubs",
           "affShort": "aff.",
           "showMoreInstitutions": "Show 100 more institutions ({count} remaining)",
-          "noInstitutionFound": "No institution found"
+          "noInstitutionFound": "No institution found",
+          "resultsCount": "{count} results"
       },
       "journalSection": {
           "allJournals": "All journals",
@@ -501,7 +502,15 @@ const dict: Translations = {
           "noDataTitle": "No Funding Timeline Available",
           "noDataDesc": "No publications in this selection carry funder information.",
           "topShown": "Top {shown} of {total} funders shown",
-          "other": "Other"
+          "other": "Other",
+          "publicationSingular": "publication",
+          "publicationPlural": "publications",
+          "moreFunders": "+{count} more funders",
+          "yearTotal": "Annual total",
+          "focusedFunder": "Focused funder",
+          "legendHint": "Hover or click a funder to highlight it on the chart",
+          "clearFocus": "Show all",
+          "topLimitAria": "Number of funders displayed"
       },
       "flowMap": {
           "countryTitle": "Country Flow Map",

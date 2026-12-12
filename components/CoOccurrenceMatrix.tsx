@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState, useRef, useCallback } from 'react';
-import { Tooltip } from 'react-tooltip';
+import AppTooltip from '@/components/AppTooltip';
 import { Publication } from '@/lib/types';
 import { COLOR_RAMPS, rampStep } from '@/lib/colorRamps';
 import { useTranslation } from '@/lib/i18n/LanguageContext';
@@ -318,7 +318,7 @@ export default function CoOccurrenceMatrix({
         </div>
       </div>
 
-      <Tooltip id={tooltipId} style={{ backgroundColor: '#111827', color: '#fff', borderRadius: '8px', padding: '8px 12px', fontSize: '12px', fontWeight: 'bold', zIndex: 100, maxWidth: '320px' }} />
+      <AppTooltip id={tooltipId} />
     </div>
   );
 }
